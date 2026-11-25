@@ -1,6 +1,6 @@
 # KaryaDesk - Internal Expense & Document Platform
 
-**LKS Cloud Computing Selection Module (v3) | Region: `us-east-1` | Standard: Full Terraform + EKS v1.37 + Direct Pod IP + GitHub Actions**
+**Region: `us-east-1` | Stack: Terraform + EKS v1.37 + Direct Pod IP + GitHub Actions**
 
 ---
 
