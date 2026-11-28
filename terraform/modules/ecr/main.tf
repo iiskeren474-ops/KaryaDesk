@@ -4,7 +4,7 @@ resource "aws_ecr_repository" "frontend" {
   force_delete         = true
 
   image_scanning_configuration {
-    scan_on_push = false
+    scan_on_push = true
   }
 }
 
@@ -14,8 +14,16 @@ resource "aws_ecr_repository" "api" {
   force_delete         = true
 
   image_scanning_configuration {
-    scan_on_push = false
+    scan_on_push = true
   }
 }
 
-# TODO: Add private ECR repository for karya-finance with scan_on_push enabled.
+resource "aws_ecr_repository" "finance" {
+  name                 = "${var.resource_prefix}-finance"
+  image_tag_mutability = "MUTABLE"
+  force_delete         = true
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+}

@@ -1,6 +1,6 @@
 resource "aws_lb" "main" {
   name               = "${var.resource_prefix}-alb"
-  internal           = true
+  internal           = false
   load_balancer_type = "application"
   security_groups    = [var.security_group_id]
   subnets            = var.public_subnet_ids
@@ -35,7 +35,7 @@ resource "aws_lb_target_group" "api" {
   target_type = "ip"
 
   health_check {
-    path                = "/health"
+    path                = "/api/health"
     port                = "8080"
     protocol            = "HTTP"
     healthy_threshold   = 2
@@ -46,14 +46,14 @@ resource "aws_lb_target_group" "api" {
 
 resource "aws_lb_target_group" "finance" {
   name        = "${var.resource_prefix}-tg-finance"
-  port        = 80
+  port        = 5000
   protocol    = "HTTP"
   vpc_id      = var.vpc_id
   target_type = "ip"
 
   health_check {
-    path                = "/health"
-    port                = "80"
+    path                = "/finance/health"
+    port                = "5000"
     protocol            = "HTTP"
     healthy_threshold   = 2
     unhealthy_threshold = 3
@@ -99,7 +99,7 @@ resource "aws_lb_listener_rule" "finance" {
 
   condition {
     path_pattern {
-      values = ["/ext/*"]
+      values = ["/finance/*"]
     }
   }
 }

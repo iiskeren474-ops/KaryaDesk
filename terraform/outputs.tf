@@ -31,6 +31,6 @@ output "ecr_repositories" {
   value = {
     frontend = module.ecr.repo_frontend_url
     api      = module.ecr.repo_api_url
-    # TODO: Expose finance ECR repository output after adding it to modules/ecr
+    finance  = module.ecr.repo_finance_url
   }
 }

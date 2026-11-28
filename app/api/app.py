@@ -11,7 +11,7 @@ from flask import Flask, jsonify, request
 app = Flask(__name__)
 
 AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
-SECRET_NAME = os.getenv("SECRET_ID", "")
+SECRET_NAME = os.getenv("SECRET_NAME", "")
 DYNAMODB_TABLE = os.getenv("DYNAMODB_TABLE", "karya-sessions")
 S3_BUCKET = os.getenv("S3_BUCKET", "")
 
@@ -52,8 +52,8 @@ def resolve_session(session_id: str):
         return _mem_sessions.get(session_id)
     ddb = boto3.resource("dynamodb", region_name=AWS_REGION)
     table_name = load_app_secrets().get("dynamodb_table") or DYNAMODB_TABLE
-    resp = ddb.Table(table_name).get_item(Key={"session_id": session_id})
-    return resp.get("Item")
+    resp = ddb.Table(table_name).get_item(Key={"sessionId": session_id})
+    return resp.get("Item") 
 
 
 @app.after_request
@@ -127,9 +127,16 @@ def current_session():
 def logout():
     if request.method == "OPTIONS":
         return ("", 204)
-    # TODO: Implement session termination by deleting the session record from DynamoDB
-    # (or _mem_sessions in LOCAL_MOCK mode) for the session ID in X-Session-Id and return 204.
-    return jsonify({"error": "not implemented"}), 501
+    sid = request.headers.get("X-Session-Id", "").strip()
+    if not sid:
+        return jsonify({"error": "missing X-Session-Id"}), 400
+    if os.getenv("LOCAL_MOCK"):
+        _mem_sessions.pop(sid, None)
+        return ("", 204)
+    ddb = boto3.resource("dynamodb", region_name=AWS_REGION)
+    table_name = load_app_secrets().get("dynamodb_table") or DYNAMODB_TABLE
+    ddb.Table(table_name).delete_item(Key={"sessionId": sid})
+    return ("", 204)
 
 
 @app.route("/api/receipts", methods=["POST", "OPTIONS"])

@@ -60,6 +60,16 @@ module "database" {
   session_secret_key  = var.session_secret_key
 }
 
-# TODO: Wire module "eks" (./modules/eks) after implementing modules/eks/main.tf and outputs.tf.
-# Required arguments: resource_prefix, vpc_id, private_subnet_ids, security_group_id,
-# alb_security_group_id, rds_security_group_id, cluster_version, node_instance_type, lab_role_arn.
+module "eks" {
+  source = "./modules/eks"
+
+  resource_prefix       = var.resource_prefix
+  vpc_id                = module.vpc.vpc_id
+  private_subnet_ids    = module.vpc.private_subnet_ids
+  security_group_id     = module.security.sg_eks_id
+  alb_security_group_id = module.security.sg_alb_id
+  rds_security_group_id = module.security.sg_rds_id
+  cluster_version       = var.eks_cluster_version
+  node_instance_type    = var.eks_node_instance_type
+  lab_role_arn          = local.lab_role_arn
+}

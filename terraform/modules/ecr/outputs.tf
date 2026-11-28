@@ -6,4 +6,6 @@ output "repo_api_url" {
   value = aws_ecr_repository.api.repository_url
 }
 
-# TODO: Add output repo_finance_url once karya-finance repository is added.
+output "repo_finance_url" {
+  value = aws_ecr_repository.finance.repository_url
+}

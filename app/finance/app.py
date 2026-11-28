@@ -26,7 +26,7 @@ def load_db_config():
 
 def get_db():
     cfg = load_db_config()
-    # Connects to Amazon RDS PostgreSQL 16 (production requires encrypted SSL connections)
+    ssl_mode = "disable" if os.getenv("DB_HOST") else "require"
     return psycopg2.connect(
         host=cfg["db_host"],
         port=int(cfg.get("db_port", 5432)),
@@ -155,6 +155,7 @@ def update_claim_status(claim_id):
     with conn.cursor() as cur:
         cur.execute("UPDATE claims SET status = %s WHERE id = %s", (new_status, claim_id))
         updated = cur.rowcount
+    conn.commit()
     conn.close()
     if not updated:
         return jsonify({"error": "claim not found"}), 404
